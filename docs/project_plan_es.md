@@ -81,7 +81,7 @@ Terminado cuando todas las rutas responden en local con `flask --app "src.api.ma
 2. Escribir `scripts/smoke_test.py`: tomar la URL base de `BASE_URL` (por defecto `http://127.0.0.1:5000`) y comprobar que `/health` devuelve 200, `POST /predict` con datos válidos devuelve 200, con datos inválidos devuelve 400 y con un barrio desconocido devuelve 404.
 3. Escribir `README.md`, detallado y desde cero hasta el despliegue (borrador ahora, completar al final). Secciones: el problema y qué hace el modelo (con crédito a fairnight); instalación (Python 3.12, entorno virtual, `pip install -r requirements.txt`); ejecutar la API en local; ejecutar los tests; cada ruta con un ejemplo `curl` (enlace a `docs/api_examples.md`); ejecutar con Docker; desplegar en Render (enlace a `docs/runbook.md`); los límites del modelo.
 4. Escribir `docs/architecture.md`: el flujo petición, API, `build_features`, `predict`, modelo, respuesta, con un diagrama sencillo; las carpetas principales; las decisiones técnicas (modelo preentrenado, comprobación del checksum, Render).
-5. Preparar la presentación (10 minutos), una diapositiva cada una: el problema, el modelo y sus límites, las rutas con una demo en directo, la arquitectura, el despliegue, el flujo de Git del equipo. Cada persona presenta su parte.
+5. Preparar la presentación (10 minutos), con español en todas las diapositivas, una diapositiva cada una: el problema, el modelo y sus límites, las rutas con una demo en directo, la arquitectura, el despliegue, el flujo de Git del equipo. Cada persona presenta su parte.
 6. Al final, crear `docs/git_workflow.md`: una sección por persona con su rama, los mensajes de commit (de `git log`), los enlaces a las pull requests, quién revisó y capturas de las PRs. Cada persona escribe primero su propia sección.
 
 Terminado cuando los pasos del README funcionan en un clon limpio y la presentación está lista.
@@ -153,5 +153,5 @@ Las credenciales de Render no se guardan en el repositorio ni en ningún documen
 
 - [ ] Roles: Arman en modelo y features, Beatriz en API; quién cubre Docker/CI y documentación.
 - [ ] Desplegar en Render.
-- [ ] Idioma de los documentos y la presentación.
+- [x] Idioma: documentos en inglés y español; todas las diapositivas incluyen español.
 - [ ] Fecha de entrega: el enunciado dice "9 de mayo", probablemente un error por 9 de diciembre; confirmar con el profesor.

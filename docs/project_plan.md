@@ -78,7 +78,7 @@ Done when all routes answer locally with `flask --app "src.api.main:create_app()
 2. Write `scripts/smoke_test.py`: take the base URL from `BASE_URL` (default `http://127.0.0.1:5000`) and check that `/health` returns 200, `POST /predict` with valid data returns 200, invalid data returns 400 and an unknown neighbourhood returns 404.
 3. Write `README.md`, detailed and from zero to deployed (draft now, finish at the end). Sections: the problem and what the model does (with credit to fairnight); installation (Python 3.12, virtual environment, `pip install -r requirements.txt`); running the API locally; running the tests; each route with a `curl` example (link to `docs/api_examples.md`); running with Docker; deploying on Render (link to `docs/runbook.md`); the model's limits.
 4. Write `docs/architecture.md`: the flow request, API, `build_features`, `predict`, model, response, with a simple diagram; the main folders; the technical decisions (pretrained model, checksum check, Render).
-5. Prepare the slides (10 minutes), one slide each: the problem, the model and its limits, the routes with a live demo, the architecture, the deployment, the team's Git workflow. Each person presents their own part.
+5. Prepare the slides (10 minutes), with Spanish on every slide, one slide each: the problem, the model and its limits, the routes with a live demo, the architecture, the deployment, the team's Git workflow. Each person presents their own part.
 6. At the end, create `docs/git_workflow.md`: one section per person with their branch, commit messages (from `git log`), pull request links, who reviewed, and screenshots of the PRs. Each person writes their own section first.
 
 Done when the README steps work on a clean clone and the slides are ready.
@@ -146,7 +146,7 @@ The reviewer reads the changes, checks that the "Done when" line for that task i
 
 - [ ] Roles: Arman on model and features, Beatriz on API; who covers Docker/CI and docs.
 - [ ] Deploy on Render.
-- [ ] Language of docs and slides.
+- [x] Language: docs in English and Spanish; every slide includes Spanish.
 - [ ] Submission date: the brief says "9 de mayo", likely a typo for 9 December; confirm with the instructor.
 
 ## Render access
