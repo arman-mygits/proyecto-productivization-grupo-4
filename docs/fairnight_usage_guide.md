@@ -3,7 +3,7 @@
 
 # Using the model in your own project
 
-This guide is for developers who want to call the Madrid price model from their own Python code, for example from a Flask API. Written in English only; the project overview is also available in [Español](../README-es.md) and [Deutsch](../README-de.md).
+This guide is for developers who want to call the Madrid price model from their own Python code, for example from a Flask API. Written in English only; the project overview is also available in [Español](../README-es.md).
 
 **What you get:** a LightGBM model that suggests a nightly price, with a typical range, for a small entire apartment in six central Madrid neighbourhoods. **What it is not:** an exact price. The error is about 33 EUR per night on held-out listings. Read [Limits](#limits-your-api-should-enforce) before you put it behind a public endpoint.
 
