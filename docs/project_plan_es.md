@@ -18,15 +18,20 @@ Entregables del enunciado: el repositorio, `requirements.txt`, instrucciones pas
 
 ## Cómo encajan las piezas
 
-El modelo es un archivo pickle. **Solo el `predict.py` de Arman lo abre.** La API llama a `predict.py`, y Docker y Render solo ejecutan la API con la carpeta `artifacts/` incluida. Nadie más necesita cargar el modelo.
+Una petición va del usuario, pasa por la API de Beatriz, llega al modelo de Arman y vuelve:
 
-| Pieza | La escribe | Contrato |
+`usuario` → **Beatriz: API** (comprueba la entrada, devuelve errores) → **Arman: modelo** (`predict`, calcula un precio) → **Beatriz: API** (envía la respuesta JSON) → `usuario`
+
+| | Arman: parte del modelo | Beatriz: parte de la API |
 | --- | --- | --- |
-| `artifacts/` | Arman | Contiene `final-model.pkl`, `SHA256SUMS`, `prediction-range.json`, `app-metadata.json` |
-| `src/models/predict.py` | Arman | `predict(listing: dict) -> dict` devuelve `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`; `get_options() -> dict` devuelve los barrios válidos (con su puntuación de ubicación), tipos de propiedad y servicios |
-| `config/settings.py` | Beatriz | Lee `ARTIFACTS_DIR` del entorno, por defecto `artifacts` |
-| `src/api/main.py` | Beatriz | Define `create_app()`; el comando de arranque es `gunicorn "src.api.main:create_app()"` |
-| Diccionario `listing` de entrada | Beatriz lo valida, Arman lo consume | Claves: `neighbourhood`, `studio`, `guests`, `beds`, `bathrooms`, `min_nights`, `property_type`, `amenities` |
+| **Archivos** | `artifacts/`, `src/features/build_features.py`, `src/models/predict.py` | `config/settings.py`, `src/api/main.py`, `src/api/schemas.py` |
+| **Qué hace** | Comprueba el archivo del modelo y lo carga una vez; convierte un listing en las columnas del modelo; calcula el precio y el rango | Recibe la petición HTTP; valida la entrada; devuelve errores 400 y 404 claros; envía la respuesta JSON |
+| **Qué entrega al otro** | `predict(listing)` devuelve `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`; `get_options()` devuelve los barrios válidos (con su puntuación de ubicación), tipos de propiedad y servicios | Un diccionario `listing` validado con las claves `neighbourhood`, `studio`, `guests`, `beds`, `bathrooms`, `min_nights`, `property_type`, `amenities` |
+| **Qué necesita del otro** | Un diccionario `listing` validado | `predict()` y `get_options()` |
+
+Configuración compartida: `config/settings.py` lee `ARTIFACTS_DIR` del entorno (por defecto `artifacts`) y la API arranca con `gunicorn "src.api.main:create_app()"`.
+
+Solo `predict.py` abre el archivo del modelo. Docker y Render solo ejecutan la API con la carpeta `artifacts/` incluida, así que nadie más necesita cargar el modelo.
 
 Hasta que se fusione la PR de Arman, Beatriz usa un `predict` falso que devuelve la forma de respuesta de arriba.
 

@@ -17,15 +17,20 @@ Deliverables from the brief: the repo, `requirements.txt`, step-by-step local an
 
 ## How the pieces fit
 
-The model is a pickle file. **Only Arman's `predict.py` opens it.** The API calls `predict.py`, and Docker and Render just run the API with the `artifacts/` folder included. Nobody else needs to load the model.
+A request goes from the user, through Beatriz's API, to Arman's model, and back:
 
-| Piece | Written by | Contract |
+`user` → **Beatriz: API** (checks the input, returns errors) → **Arman: model** (`predict`, gives a price) → **Beatriz: API** (sends the JSON response) → `user`
+
+| | Arman: model side | Beatriz: API side |
 | --- | --- | --- |
-| `artifacts/` | Arman | Holds `final-model.pkl`, `SHA256SUMS`, `prediction-range.json`, `app-metadata.json` |
-| `src/models/predict.py` | Arman | `predict(listing: dict) -> dict` returns `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`; `get_options() -> dict` returns the valid neighbourhoods (with location score), property types and amenities |
-| `config/settings.py` | Beatriz | Reads `ARTIFACTS_DIR` from the environment, default `artifacts` |
-| `src/api/main.py` | Beatriz | Defines `create_app()`; start command is `gunicorn "src.api.main:create_app()"` |
-| Input `listing` dict | Beatriz validates, Arman consumes | Keys: `neighbourhood`, `studio`, `guests`, `beds`, `bathrooms`, `min_nights`, `property_type`, `amenities` |
+| **Files** | `artifacts/`, `src/features/build_features.py`, `src/models/predict.py` | `config/settings.py`, `src/api/main.py`, `src/api/schemas.py` |
+| **What it does** | Checks the model file and loads it once; turns a listing into the model's columns; computes the price and range | Receives the HTTP request; validates the input; returns clear 400 and 404 errors; sends back the JSON response |
+| **What it gives to the other** | `predict(listing)` returns `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`; `get_options()` returns the valid neighbourhoods (with location score), property types and amenities | A validated `listing` dict with the keys `neighbourhood`, `studio`, `guests`, `beds`, `bathrooms`, `min_nights`, `property_type`, `amenities` |
+| **What it needs from the other** | A validated `listing` dict | `predict()` and `get_options()` |
+
+Shared settings: `config/settings.py` reads `ARTIFACTS_DIR` from the environment (default `artifacts`), and the API starts with `gunicorn "src.api.main:create_app()"`.
+
+Only `predict.py` opens the model file. Docker and Render just run the API with the `artifacts/` folder included, so nobody else needs to load the model.
 
 Until Arman's PR is merged, Beatriz uses a fake `predict` that returns the response shape above.
 
