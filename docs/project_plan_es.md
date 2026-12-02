@@ -109,6 +109,17 @@ Entradas: `neighbourhood` (obligatorio: Embajadores, Universidad, Palacio, Sol, 
 6. Abrir una pull request hacia `main` en GitHub; otra persona la aprueba y la fusiona.
 7. Tras la fusión, volver al paso 2.
 
+**Quién revisa la pull request de quién**
+
+| Autor | Revisor |
+| --- | --- |
+| Arman | Beatriz |
+| Beatriz | Arman |
+| David | Ameerah |
+| Ameerah | David |
+
+El revisor lee los cambios, comprueba que se cumple la línea "Terminado cuando" de esa tarea, ejecuta los tests si la PR tiene código y aprueba o pide cambios. Si David y Ameerah no se incorporan, Arman y Beatriz siguen revisándose entre ellos.
+
 ## Acceso a Render
 
 Las credenciales de Render no se guardan en el repositorio ni en ningún documento. Se comparten en privado dentro del canal de Slack del equipo.

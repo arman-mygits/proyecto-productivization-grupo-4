@@ -108,6 +108,17 @@ Inputs: `neighbourhood` (required: Embajadores, Universidad, Palacio, Sol, Corte
 6. Open a pull request into `main` on GitHub; someone else approves and merges it.
 7. After the merge, return to step 2.
 
+**Who reviews whose pull request**
+
+| Author | Reviewer |
+| --- | --- |
+| Arman | Beatriz |
+| Beatriz | Arman |
+| David | Ameerah |
+| Ameerah | David |
+
+The reviewer reads the changes, checks that the "Done when" line for that task is met, runs the tests if the PR has code, and approves or asks for changes. If David and Ameerah do not join, Arman and Beatriz keep reviewing each other.
+
 ## Decisions to confirm
 
 - [ ] Roles: Arman on model and features, Beatriz on API; who covers Docker/CI and docs.
