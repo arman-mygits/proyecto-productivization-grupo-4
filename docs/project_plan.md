@@ -1,5 +1,5 @@
 # Grupo 4 - Project Plan: Flask API + ML Model
-nSpanish version: [project_plan_es.md](project_plan_es.md)
+Spanish version: [project_plan_es.md](project_plan_es.md)
 
 We deliver a Flask API that serves the pretrained [fairnight](https://github.com/mpartovifar/fairnight) price model, deployed on Render with a public URL, for the presentation on Wednesday 9 December. Each person presents the part they built.
 
