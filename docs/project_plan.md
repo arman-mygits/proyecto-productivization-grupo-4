@@ -207,8 +207,7 @@ The reviewer reads the changes, checks that the "Done when" line for that task i
 
 - [ ] Roles: Arman on model and features, Beatriz on API; who covers Docker/CI and docs.
 - [ ] Deploy on Render.
-- [x] Language: docs in English and Spanish; every slide includes Spanish.
-- [ ] Submission date: the brief says "9 de mayo", likely a typo for 9 December; confirm with the instructor.
+- [x] Language: docs and slides in Spanish.
 
 ## Render access
 

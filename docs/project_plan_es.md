@@ -207,8 +207,7 @@ El revisor lee los cambios, comprueba que se cumple la línea "Terminado cuando"
 
 - [ ] Roles: Arman en modelo y features, Beatriz en API; quién cubre Docker/CI y documentación.
 - [ ] Desplegar en Render.
-- [x] Idioma: documentos en inglés y español; todas las diapositivas incluyen español.
-- [ ] Fecha de entrega: el enunciado dice "9 de mayo", probablemente un error por 9 de diciembre; confirmar con el profesor.
+- [x] Idioma: documentos y presentación en español.
 
 ## Acceso a Render
 
