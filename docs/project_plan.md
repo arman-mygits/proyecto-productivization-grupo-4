@@ -6,6 +6,20 @@ Deliverables from the brief: the repo, `requirements.txt`, step-by-step local an
 
 > If you use an AI assistant, give it this file, the repo structure and `docs/fairnight_usage_guide.md`. Run the tests and the app locally before opening a PR.
 
+## How the pieces fit
+
+The model is a pickle file. **Only Arman's `predict.py` opens it.** The API calls `predict.py`, and Docker and Render just run the API with the `artifacts/` folder included. Nobody else needs to load the model.
+
+| Piece | Written by | Contract |
+| --- | --- | --- |
+| `artifacts/` | Arman | Holds `final-model.pkl`, `SHA256SUMS`, `prediction-range.json`, `app-metadata.json` |
+| `src/models/predict.py` | Arman | `predict(listing: dict) -> dict` returns `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`; `get_options() -> dict` returns the valid neighbourhoods (with location score), property types and amenities |
+| `config/settings.py` | Beatriz | Reads `ARTIFACTS_DIR` from the environment, default `artifacts` |
+| `src/api/main.py` | Beatriz | Defines `create_app()`; start command is `gunicorn "src.api.main:create_app()"` |
+| Input `listing` dict | Beatriz validates, Arman consumes | Keys: `neighbourhood`, `studio`, `guests`, `beds`, `bathrooms`, `min_nights`, `property_type`, `amenities` |
+
+Until Arman's PR is merged, Beatriz uses a fake `predict` that returns the response shape above.
+
 ## Roles
 
 | Role | Owner | Branch |
@@ -18,27 +32,27 @@ Deliverables from the brief: the repo, `requirements.txt`, step-by-step local an
 **Arman, model and features** (branch `feat/modelo`)
 
 1. Copy `final-model.pkl`, `SHA256SUMS`, `prediction-range.json` and `app-metadata.json` from fairnight's `models/` folder into `artifacts/`.
-2. Write `src/features/build_features.py`: turn the API input into the model's 19 columns.
-3. Write `src/models/predict.py`: check the checksum, load the model once, return the price and range.
+2. Write `src/features/build_features.py`: turn a `listing` dict into a one-row table with the model's columns, in the order listed in `app-metadata.json` (`feature_columns`). `location_score` comes from the neighbourhood, `bedrooms` and `is_studio` from `studio`, `accommodates` from `guests`, `minimum_nights` from `min_nights`. Fairnight's `build_row` in `examples/flask-api/app.py` shows the mapping.
+3. Write `src/models/predict.py`: check the file's checksum against `SHA256SUMS`, load the model once with `joblib`, and expose `predict(listing)` and `get_options()` as in the table above. Clip the price to 20 to 300 EUR and add the range from `prediction-range.json`, as in fairnight's guide.
 4. Write `tests/test_features.py` and `tests/test_predict.py`.
 5. Write `docs/model_card.md`: what the model does, its limits, credit to fairnight and Inside Airbnb.
 
-Done when `predict.py` returns a price and range for a valid input.
+Done when `predict(...)` returns a price and range for a valid input and the tests pass.
 
 **Beatriz, API** (branch `feat/api`)
 
-1. Write `config/settings.py`: paths and environment variables.
-2. Write `src/api/main.py` with `/health`, a path-parameter route, a query-parameter route and `POST /predict`. Use a fake prediction until Arman's `predict.py` is merged.
-3. Write `src/api/schemas.py`: validate inputs, return clear 400 and 404 errors, reject anything outside the model's scope.
-4. Write the endpoint tests in `tests/`.
+1. Write `config/settings.py`: read `ARTIFACTS_DIR` (default `artifacts`) and build paths with `pathlib`.
+2. Write `src/api/main.py` with `create_app()` and the routes in the API contract below. Use a fake `predict` until Arman's `predict.py` is merged.
+3. Write `src/api/schemas.py`: validate the inputs, return clear 400 and 404 errors as `{"error": "message"}`, and reject anything outside the model's scope (other neighbourhoods, more than 2 guests).
+4. Write the endpoint tests in `tests/` using Flask's test client.
 5. Write the request and response examples in `docs/`.
 
-Done when all four routes answer locally and the tests pass.
+Done when all routes answer locally with `flask --app "src.api.main:create_app()" run` and the tests pass.
 
 **Ameerah, documentation and support code** (branch `feat/docs`)
 
-1. Write `src/utils/logging.py`.
-2. Write `scripts/smoke_test.py`: call each route in the API contract below and check the status codes.
+1. Write `src/utils/logging.py`: one function that sets the log format and level.
+2. Write `scripts/smoke_test.py`: take the base URL from `BASE_URL` (default `http://127.0.0.1:5000`) and check that `/health` returns 200, `POST /predict` with valid data returns 200, invalid data returns 400 and an unknown neighbourhood returns 404.
 3. Draft the README with the local setup steps and `docs/architecture.md`; complete both at the end.
 4. Prepare the slides.
 5. At the end, assemble the Git document from everyone's sections.
@@ -47,11 +61,15 @@ Done when the README steps work on a clean clone and the slides are ready.
 
 **David, Docker, CI and deployment** (branch `feat/docker`)
 
-1. Write `requirements.txt` pinned to fairnight's versions (Python 3.12), and `.env.example`.
-2. Write `docker/Dockerfile` and `docker/docker-compose.yml`.
-3. Write `.github/workflows/ci.yml`: install the requirements and run the tests.
-4. Write `docs/runbook.md`: deployment steps, environment variables, fixing common failures.
-5. Last: deploy to Render once `main` has the model and the API.
+You do not load the model. The API does that when it starts, from the `artifacts/` folder, so your image must contain `artifacts/`, `src/` and `config/`.
+
+1. Write `requirements.txt`: start from fairnight's pinned `examples/flask-api/requirements.txt`, add `gunicorn` and `pytest` if missing, and keep Python 3.12. Different versions can stop the model from loading.
+2. Write `.env.example` with `ARTIFACTS_DIR=artifacts`.
+3. Write `docker/Dockerfile`: `python:3.12-slim`, install the requirements, copy `src/`, `config/` and `artifacts/`, then run `gunicorn "src.api.main:create_app()" --bind 0.0.0.0:$PORT`.
+4. Write `docker/docker-compose.yml`: one service that builds that image and maps the port.
+5. Write `.github/workflows/ci.yml`: on every push and PR, use Python 3.12, install the requirements and run `pytest`.
+6. Write `docs/runbook.md`: deployment steps, environment variables, fixing common failures.
+7. Last, once `main` has the model and the API: create a Render Web Service from the GitHub repo. Build command `pip install -r requirements.txt`, start command `gunicorn "src.api.main:create_app()"`, and set the Python version to 3.12 in Render's settings. Free services sleep, so the first request can be slow.
 
 Done when the public URL answers `/health` with HTTP 200.
 
@@ -77,7 +95,7 @@ If David and Ameerah do not join: Arman also takes David's tasks, and Beatriz al
 | `GET /predict?neighbourhood=Sol&guests=2` | Query parameters | Price and range from the query fields, 400 if invalid |
 | `POST /predict` (JSON body) | JSON body | Price and range from the body, 400 if invalid |
 
-Inputs: `neighbourhood` (required), `guests`, `beds`, `bathrooms`, `studio`, `min_nights`, `property_type`, `amenities`. Response: `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`. Errors: HTTP 400 or 404 with `{"error": "message"}`. Anything outside the model's six neighbourhoods or more than 2 guests is rejected.
+Inputs: `neighbourhood` (required: Embajadores, Universidad, Palacio, Sol, Cortes or Justicia), `guests` (1 or 2), `beds` (1 or 2), `bathrooms` (1, 1.5 or 2), `studio` (true or false), `min_nights` (1 to 30), `property_type`, `amenities` (true/false flags). Response: `{"price_eur": 150, "range_eur": {"low": 98, "high": 215}}`. Errors: HTTP 400 or 404 with `{"error": "message"}`. Anything outside the model's six neighbourhoods or more than 2 guests is rejected.
 
 ## Git workflow rules
 
@@ -91,7 +109,7 @@ Inputs: `neighbourhood` (required), `guests`, `beds`, `bathrooms`, `studio`, `mi
 
 ## Decisions to confirm
 
-- [ ] Roles: Arman on model and features, Beatriz on API; who covers Docker/CI and tests/docs.
+- [ ] Roles: Arman on model and features, Beatriz on API; who covers Docker/CI and docs.
 - [ ] Deploy on Render.
 - [ ] Language of docs and slides.
 - [ ] Submission date: the brief says "9 de mayo", likely a typo for 9 December; confirm with the instructor.
