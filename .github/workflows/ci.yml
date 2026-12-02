@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Comprobar que el modelo pesa menos de 100 MB
+        run: |
+          if [ -f artifacts/final-model.pkl ]; then
+            size=$(stat -c %s artifacts/final-model.pkl)
+            echo "final-model.pkl: $size bytes"
+            test "$size" -lt 104857600
+          else
+            echo "Todavía no hay artifacts/final-model.pkl"
+          fi
+
+      - name: Ejecutar tests
+        # El código 5 de pytest significa "no se encontró ningún test" (main aún no tiene
+        # el modelo ni la API); cualquier otro fallo sí rompe el CI.
+        run: python -m pytest -v || [ $? -eq 5 ]
