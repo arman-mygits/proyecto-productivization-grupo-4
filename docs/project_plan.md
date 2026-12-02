@@ -1,4 +1,5 @@
 # Grupo 4 - Project Plan: Flask API + ML Model
+nSpanish version: [project_plan_es.md](project_plan_es.md)
 
 We deliver a Flask API that serves the pretrained [fairnight](https://github.com/mpartovifar/fairnight) price model, deployed on Render with a public URL, for the presentation on Wednesday 9 December. Each person presents the part they built.
 
@@ -113,3 +114,7 @@ Inputs: `neighbourhood` (required: Embajadores, Universidad, Palacio, Sol, Corte
 - [ ] Deploy on Render.
 - [ ] Language of docs and slides.
 - [ ] Submission date: the brief says "9 de mayo", likely a typo for 9 December; confirm with the instructor.
+
+## Render access
+
+Render credentials are never stored in the repo or in any document. Share them privately inside the team (direct message or password manager), or invite each person to the Render account or team.
