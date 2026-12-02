@@ -32,7 +32,14 @@ Shared settings: `config/settings.py` reads `ARTIFACTS_DIR` from the environment
 
 Only `predict.py` opens the model file. Docker and Render just run the API with the `artifacts/` folder included, so nobody else needs to load the model.
 
-Until Arman's PR is merged, Beatriz uses a fake `predict` that returns the response shape above.
+David and Ameerah work around those two parts:
+
+| | David: Docker, CI, deployment | Ameerah: documentation and support code |
+| --- | --- | --- |
+| **Files** | `requirements.txt`, `.env.example`, `docker/`, `.github/workflows/ci.yml`, `docs/runbook.md` | `src/utils/logging.py`, `scripts/smoke_test.py`, `README.md`, `docs/architecture.md`, `docs/git_workflow.md`, slides |
+| **What it does** | Packages the API with `artifacts/` into a Docker image; runs the tests in CI; deploys to Render | Checks the running API with the smoke test; writes the README, architecture doc, Git document and slides |
+| **What it uses from the others** | Beatriz's `create_app()` and Arman's `artifacts/` | The routes in the API contract; Arman's and Beatriz's finished work to document it |
+| **What it gives to the others** | The pinned `requirements.txt`, the CI check on every PR, and the public URL | The smoke test that David runs against the deployed URL, and the documents for the delivery |
 
 ## Roles
 

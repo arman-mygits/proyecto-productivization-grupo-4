@@ -33,6 +33,15 @@ Configuración compartida: `config/settings.py` lee `ARTIFACTS_DIR` del entorno 
 
 Solo `predict.py` abre el archivo del modelo. Docker y Render solo ejecutan la API con la carpeta `artifacts/` incluida, así que nadie más necesita cargar el modelo.
 
+David y Ameerah trabajan alrededor de esas dos partes:
+
+| | David: Docker, CI, despliegue | Ameerah: documentación y código de apoyo |
+| --- | --- | --- |
+| **Archivos** | `requirements.txt`, `.env.example`, `docker/`, `.github/workflows/ci.yml`, `docs/runbook.md` | `src/utils/logging.py`, `scripts/smoke_test.py`, `README.md`, `docs/architecture.md`, `docs/git_workflow.md`, presentación |
+| **Qué hace** | Empaqueta la API con `artifacts/` en una imagen Docker; ejecuta los tests en CI; despliega en Render | Comprueba la API en marcha con el smoke test; escribe el README, el documento de arquitectura, el documento de Git y la presentación |
+| **Qué usa de los demás** | El `create_app()` de Beatriz y los `artifacts/` de Arman | Las rutas del contrato de la API; el trabajo terminado de Arman y Beatriz para documentarlo |
+| **Qué entrega a los demás** | El `requirements.txt` fijado, la comprobación de CI en cada PR y la URL pública | El smoke test que David ejecuta contra la URL desplegada y los documentos de la entrega |
+
 Hasta que se fusione la PR de Arman, Beatriz usa un `predict` falso que devuelve la forma de respuesta de arriba.
 
 ## Roles
