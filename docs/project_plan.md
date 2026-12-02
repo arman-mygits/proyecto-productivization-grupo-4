@@ -117,4 +117,4 @@ Inputs: `neighbourhood` (required: Embajadores, Universidad, Palacio, Sol, Corte
 
 ## Render access
 
-Render credentials are never stored in the repo or in any document. Share them privately inside the team (direct message or password manager), or invite each person to the Render account or team.
+Render credentials are never stored in the repo or in any document. We share it privately inside the team slack channel.

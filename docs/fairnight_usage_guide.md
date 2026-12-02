@@ -1,5 +1,4 @@
 > Copied from the fairnight project: https://github.com/mpartovifar/fairnight/blob/main/docs/USING_THE_MODEL.md
-> Author: Michael Arman Partovifar. Documents are CC BY 4.0, code is MIT. The model is derived from Inside Airbnb data (CC BY 4.0).
 > Paths such as `models/` and `examples/` refer to the fairnight repository; in this project the model files live in `artifacts/`.
 
 # Using the model in your own project

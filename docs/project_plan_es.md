@@ -111,7 +111,7 @@ Entradas: `neighbourhood` (obligatorio: Embajadores, Universidad, Palacio, Sol, 
 
 ## Acceso a Render
 
-Las credenciales de Render no se guardan en el repositorio ni en ningún documento. Se comparten en privado entre el equipo (mensaje directo o gestor de contraseñas), o se invita a cada persona a la cuenta o al equipo de Render.
+Las credenciales de Render no se guardan en el repositorio ni en ningún documento. Se comparten en privado dentro del canal de Slack del equipo.
 
 ## Decisiones por confirmar
 
