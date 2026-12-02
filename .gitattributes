@@ -1,0 +1,2 @@
+*.pkl binary
+artifacts/SHA256SUMS text eol=lf
